@@ -238,6 +238,11 @@
     .duration-rule .applies { color: var(--green); font-weight: 700; }
     .duration-rule .na { color: var(--muted); }
 
+    .update-notice {
+      background: #FFF8F0; border: 1px solid #F5C9A0; border-left: 4px solid var(--orange);
+      border-radius: 6px; padding: 12px 16px; font-size: 0.9rem; color: #7A4A20; margin-bottom: 20px;
+    }
+
     .disclaimer {
       background: #FFF8F0; border: 1px solid #F5C9A0;
       border-radius: 6px; padding: 12px 16px; font-size: 0.76rem; color: #7A4A20; margin-top: 20px;
@@ -338,6 +343,8 @@
 </header>
 
 <div class="container">
+
+  <div class="update-notice" data-i18n="updateNotice">Deze calculator wordt bijgewerkt. Kinderalimentatie is tijdelijk niet beschikbaar. Heeft u kinderen? De partneralimentatie hieronder houdt geen rekening met hun kosten en valt in werkelijkheid vaak lager uit. Ook bij hoge inkomens en bij de einddatum kan de uitkomst afwijken. Laat de berekening controleren door een mediator of advocaat.</div>
 
   <form id="calcForm">
     <div class="partners-grid">
@@ -473,8 +480,8 @@
       </div>
     </div>
 
-    <!-- Kinderalimentatie -->
-    <div class="card">
+    <!-- Kinderalimentatie: hidden, see SHOW_KINDER in the script -->
+    <div class="card" id="kinderCard" style="display:none">
       <div class="card-header">&#128118; <span data-i18n="kinderSectionTitle">Kinderalimentatie (optioneel)</span></div>
       <div class="card-body">
         <div class="field">
@@ -532,6 +539,7 @@
   <!-- RESULTS -->
   <div id="results">
     <div style="height:24px"></div>
+    <div class="update-notice" data-i18n="updateNotice">Deze calculator wordt bijgewerkt. Kinderalimentatie is tijdelijk niet beschikbaar. Heeft u kinderen? De partneralimentatie hieronder houdt geen rekening met hun kosten en valt in werkelijkheid vaak lager uit. Ook bij hoge inkomens en bij de einddatum kan de uitkomst afwijken. Laat de berekening controleren door een mediator of advocaat.</div>
     <div class="summary-box" id="summaryBox"></div>
 
     <div class="card" id="kinderResultCard" style="display:none">
@@ -591,11 +599,17 @@
 // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
 let currentLang = 'nl';
 
+// Child support is switched off: its cost table and method do not match the official 2026 report.
+// Set to true once that is fixed, and remove the update notices.
+const SHOW_KINDER = false;
+if (SHOW_KINDER) document.getElementById('kinderCard').style.display = '';
+
 const STRINGS = {
   nl: {
     appTitle:    'Partneralimentatie Calculator',
     appSubtitle: 'Gebaseerd op Trema-richtlijnen \u2022 Tarieven 1e helft 2026 \u2022 Berekening is indicatief',
     langToggle:  'English',
+    updateNotice: 'Deze calculator wordt bijgewerkt. Kinderalimentatie is tijdelijk niet beschikbaar. Heeft u kinderen? De partneralimentatie hieronder houdt geen rekening met hun kosten en valt in werkelijkheid vaak lager uit. Ook bij hoge inkomens en bij de einddatum kan de uitkomst afwijken. Laat de berekening controleren door een mediator of advocaat.',
     // Form
     naam:          'Naam (optioneel)',
     naamPhA:       'Partner A',
@@ -754,6 +768,7 @@ const STRINGS = {
     appTitle:    'Partner Alimony Calculator',
     appSubtitle: 'Based on Trema guidelines \u2022 Rates 1st half 2026 \u2022 Calculation is indicative',
     langToggle:  'Nederlands',
+    updateNotice: 'This calculator is being updated. Child support is temporarily unavailable. Do you have children? The partner alimony below does not take their costs into account and is often lower in reality. Results can also be off for high incomes and for the end date. Have the calculation checked by a mediator or lawyer.',
     // Form
     naam:          'Name (optional)',
     naamPhA:       'Partner A',
@@ -1585,7 +1600,7 @@ document.getElementById('calcForm').addEventListener('submit', function(e) {
 
   // ── Kinderalimentatie (Art. 1:400 BW – berekend vóór partneralimentatie) ──
   let kinderResult = null;
-  if (document.getElementById('includeKinder').value === 'yes') {
+  if (SHOW_KINDER && document.getElementById('includeKinder').value === 'yes') {
     const numKind       = parseInt(document.getElementById('numKinderen').value);
     const verblijf      = document.getElementById('kinderVerblijf').value;
     const zorgPct       = parseFloat(document.getElementById('zorgregeling').value);
